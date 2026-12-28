@@ -13,6 +13,7 @@ let SEP = "__"
 let SCALE8  = 8
 let MULT8   = 100000000
 let POOLWEIGHTMULT = MULT8
+let LONG_MAX = 9223372036854775807
 
 func wrapErr(msg: String) = ["boosting.ride:", msg].makeString(" ")
 func throwErr(msg: String) = msg.wrapErr().throw()
@@ -451,7 +452,12 @@ func getVotingResultStakedIntegral(lpAssetIdStr: String) = {
   let votingResultStakedIntegralDh = height - votingResultStakedLastUpdateHeight
   let votingResultStakedIntegral = votingResultStakedIntegralDh * votingResultStaked + votingResultStakedIntegralPrev
 
-  votingResultStakedIntegral
+  let trunkLongMax = fraction(LONG_MAX, 1, MULT8)
+  let trunkDhStaked = fraction(votingResultStakedIntegralDh, votingResultStaked, MULT8)
+  let trunkResult = trunkDhStaked + fraction(votingResultStakedIntegralPrev, 1, MULT8)
+  let isMax = trunkDhStaked >= trunkLongMax || trunkResult >= trunkLongMax
+
+  if (isMax) then LONG_MAX else votingResultStakedIntegral
 }
 
 # Voting result staked is changing only when staked vote is changing
@@ -485,7 +491,12 @@ func getUserVoteStakedIntegral(lpAssetIdStr: String, userAddressStr: String) = {
   let userVoteStakedIntegralDh = height - userVoteStakedLastUpdateHeight
   let userVoteStakedIntegral = userVoteStakedIntegralDh * userVoteStaked + userVoteStakedIntegralPrev
 
-  userVoteStakedIntegral
+  let trunkLongMax = fraction(LONG_MAX, 1, MULT8)
+  let trunkDhStaked = fraction(userVoteStakedIntegralDh, userVoteStaked, MULT8)
+  let trunkResult = trunkDhStaked + fraction(userVoteStakedIntegralPrev, 1, MULT8)
+  let isMax = trunkDhStaked >= trunkLongMax || trunkResult >= trunkLongMax
+  
+  if (isMax) then LONG_MAX else userVoteStakedIntegral
 }
 
 func refreshVoteStakedIntegral(
