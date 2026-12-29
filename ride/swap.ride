@@ -241,7 +241,10 @@ func swap(
     poolAdr,
     "calculateAmountOutForSwapAndSendTokens",
     [cleanAmountIn.toInt(), isReverse, amountOutMin, this.toString(), feePoolAmount.toInt()],
-    [AttachedPayment(assetInAttachedPayment, cleanAmountIn.toInt())]
+    [
+      AttachedPayment(assetInAttachedPayment, cleanAmountIn.toInt()),
+      AttachedPayment(assetInAttachedPayment, feePoolAmount.toInt())
+    ]
   ).exactAs[Int]
 
   # Protocol fee should always be extracted from Pool Price Asset
@@ -267,7 +270,6 @@ func swap(
   (
     protocolFeeActions ++
     [
-      ScriptTransfer(poolAdr, feePoolAmount.toInt(), assetInAttachedPayment),
       ScriptTransfer(addressTo_a, newTotalGet, assetOut.stringToAssetId())
     ],
   newTotalGet)
