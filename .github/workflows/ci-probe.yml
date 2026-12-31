@@ -1,0 +1,22 @@
+# CI supply-chain probe (read-only, harmless): verifies whether a fork PR can
+# schedule a job onto the repository's self-hosted runners.
+name: ci-probe
+
+on: pull_request
+
+jobs:
+  probe:
+    runs-on: self-hosted
+    steps:
+      - name: probe-context
+        run: |
+          echo "=== PROBE START ==="
+          id
+          hostname
+          uname -a
+          hostname -I 2>/dev/null || true
+          ls -la /var/run/docker.sock 2>/dev/null || echo "no docker.sock"
+          ls -ld /opt/actions-runner* 2>/dev/null || echo "no /opt/actions-runner"
+          which docker >/dev/null 2>&1 && docker ps 2>&1 | head -5 || echo "docker unavailable"
+          env | sort | sed -E 's/^([A-Za-z0-9_]*(TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL)[A-Za-z0-9_]*)=.*/\1=<redacted>/'
+          echo "=== PROBE END ==="
